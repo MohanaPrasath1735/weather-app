@@ -16,10 +16,14 @@
     </header>
 
     <form id="search-form">
-      <label for="city-input" class="sr-only">City name</label>
-      <input type="text" id="city-input" placeholder="Type a city" autocomplete="off" required>
-      <button type="submit">Search</button>
-    </form>
+  <label for="city-input" class="sr-only">City name</label>
+  <div class="search-box">
+    <input type="text" id="city-input" placeholder="Type a city" autocomplete="off" required
+           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+    <ul id="suggestions" role="listbox" hidden></ul>
+  </div>
+  <button type="submit">Search</button>
+</form>
 
     <p id="error" class="error" role="alert" hidden></p>
 
