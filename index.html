@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hue | Weather by colour</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="app">
+
+    <header>
+      <h1>Hue</h1>
+      <p class="tagline">Search a city. The page turns the colour of its temperature.</p>
+    </header>
+
+    <form id="search-form">
+      <label for="city-input" class="sr-only">City name</label>
+      <input type="text" id="city-input" placeholder="Type a city" autocomplete="off" required>
+      <button type="submit">Search</button>
+    </form>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section id="recent" hidden>
+      <h2>Recent searches</h2>
+      <ul id="recent-list"></ul>
+    </section>
+
+    <section id="current" hidden>
+      <h2 id="city-name"></h2>
+      <p class="temp" id="temperature"></p>
+      <p id="description"></p>
+      <p id="feels"></p>
+      <div class="humidity">
+        <p>Humidity <strong id="humidity"></strong></p>
+        <div class="meter" aria-hidden="true">
+          <div class="meter-fill" id="humidity-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="forecast-section" hidden>
+      <h2>Next 5 days</h2>
+      <p class="scale" aria-hidden="true">
+        <span id="scale-min"></span>
+        <span>Each dot is that day's temperature</span>
+        <span id="scale-max"></span>
+      </p>
+      <div id="forecast"></div>
+    </section>
+
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
