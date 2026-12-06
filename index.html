@@ -10,50 +10,54 @@
 
   <main class="app">
 
-    <header>
-      <h1>Hue</h1>
-      <p class="tagline">Search a city. The page turns the colour of its temperature.</p>
-    </header>
+    <div class="side">
+      <header>
+        <h1>Hue</h1>
+        <p class="tagline">Search a city. This side turns the colour of its temperature.</p>
+      </header>
 
-    <form id="search-form">
-  <label for="city-input" class="sr-only">City name</label>
-  <div class="search-box">
-    <input type="text" id="city-input" placeholder="Type a city" autocomplete="off" required
-           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
-    <ul id="suggestions" role="listbox" hidden></ul>
-  </div>
-  <button type="submit">Search</button>
-</form>
-
-    <p id="error" class="error" role="alert" hidden></p>
-
-    <section id="recent" hidden>
-      <h2>Recent searches</h2>
-      <ul id="recent-list"></ul>
-    </section>
-
-    <section id="current" hidden>
-      <h2 id="city-name"></h2>
-      <p class="temp" id="temperature"></p>
-      <p id="description"></p>
-      <p id="feels"></p>
-      <div class="humidity">
-        <p>Humidity <strong id="humidity"></strong></p>
-        <div class="meter" aria-hidden="true">
-          <div class="meter-fill" id="humidity-fill"></div>
+      <section id="current" hidden>
+        <h2 id="city-name"></h2>
+        <p class="temp" id="temperature"></p>
+        <p id="description"></p>
+        <p id="feels"></p>
+        <div class="humidity">
+          <p>Humidity <strong id="humidity"></strong></p>
+          <div class="meter" aria-hidden="true">
+            <div class="meter-fill" id="humidity-fill"></div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section id="forecast-section" hidden>
-      <h2>Next 5 days</h2>
-      <p class="scale" aria-hidden="true">
-        <span id="scale-min"></span>
-        <span>Each dot is that day's temperature</span>
-        <span id="scale-max"></span>
-      </p>
-      <div id="forecast"></div>
-    </section>
+    <div class="panel">
+      <form id="search-form">
+        <label for="city-input" class="sr-only">City name</label>
+        <div class="search-box">
+          <input type="text" id="city-input" placeholder="Type a city" autocomplete="off" required
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+          <ul id="suggestions" role="listbox" hidden></ul>
+        </div>
+        <button type="submit">Search</button>
+      </form>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <section id="recent" hidden>
+        <h2>Recent searches</h2>
+        <ul id="recent-list"></ul>
+      </section>
+
+      <section id="forecast-section" hidden>
+        <h2>Next 5 days</h2>
+        <p class="scale" aria-hidden="true">
+          <span id="scale-min"></span>
+          <span>Each dot is that day's temperature</span>
+          <span id="scale-max"></span>
+        </p>
+        <div id="forecast"></div>
+      </section>
+    </div>
 
   </main>
 
