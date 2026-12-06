@@ -23,6 +23,8 @@ const recentList = document.getElementById("recent-list");
 
 let debounceTimer;
 let activeIndex = -1;
+// the place the user picked from the suggestions (has exact coordinates)
+let selectedPlace = null;
 
 // ---------- Helpers ----------
 function showError(message) {
@@ -44,7 +46,7 @@ function setPageColor(temp) {
 }
 
 // ---------- Last 5 searches (saved in the browser) ----------
-const RECENT_KEY = "hue-recent-searches";
+const RECENT_KEY = "hue-recent-searches-v2";
 
 function loadRecent() {
   try {
@@ -54,15 +56,10 @@ function loadRecent() {
   }
 }
 
-function saveRecent(current) {
-  const entry = {
-    label: `${current.name}, ${current.sys.country}`,
-    query: `${current.name},${current.sys.country}`,
-  };
-
-  // remove the same city if it was searched before, then put it first
-  const list = loadRecent().filter((item) => item.query !== entry.query);
-  list.unshift(entry);
+function saveRecent(place) {
+  // remove the same place if it was searched before, then put it first
+  const list = loadRecent().filter((item) => item.query !== place.query);
+  list.unshift(place);
 
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
@@ -81,8 +78,9 @@ function renderRecent() {
     const li = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = entry.label;
+    button.textContent = entry.query;
     button.addEventListener("click", () => {
+      selectedPlace = entry;
       cityInput.value = entry.query;
       form.requestSubmit();
     });
@@ -108,6 +106,13 @@ function hideSuggestions() {
 }
 
 function chooseSuggestion(item) {
+  selectedPlace = {
+    query: item.dataset.query,
+    name: item.dataset.name,
+    country_code: item.dataset.cc,
+    lat: Number(item.dataset.lat),
+    lon: Number(item.dataset.lon),
+  };
   cityInput.value = item.dataset.query;
   hideSuggestions();
   form.requestSubmit();
@@ -124,7 +129,11 @@ function renderSuggestions(places) {
     const item = document.createElement("li");
     item.setAttribute("role", "option");
     item.textContent = [place.name, place.admin1, place.country].filter(Boolean).join(", ");
-    item.dataset.query = `${place.name},${place.country_code}`;
+    item.dataset.query = [place.name, place.country_code].filter(Boolean).join(", ");
+    item.dataset.name = place.name;
+    item.dataset.cc = place.country_code || "";
+    item.dataset.lat = place.latitude;
+    item.dataset.lon = place.longitude;
     item.addEventListener("mousedown", (event) => {
       event.preventDefault();
       chooseSuggestion(item);
@@ -138,15 +147,23 @@ function renderSuggestions(places) {
 }
 
 // ---------- Weather API calls ----------
+// "place" has either lat/lon (picked from suggestions) or just a typed query.
 // One helper for both endpoints: "weather" (now) and "forecast" (5 days)
-async function callApi(endpoint, city) {
-  const query = city.replace(/\s*,\s*/g, ",");
-  const url = `${BASE_URL}/${endpoint}?q=${encodeURIComponent(query)}&appid=${API_KEY}&units=metric`;
+async function callApi(endpoint, place) {
+  let location;
+  if (place.lat !== undefined) {
+    location = `lat=${place.lat}&lon=${place.lon}`;
+  } else {
+    const query = place.query.replace(/\s*,\s*/g, ",");
+    location = `q=${encodeURIComponent(query)}`;
+  }
+
+  const url = `${BASE_URL}/${endpoint}?${location}&appid=${API_KEY}&units=metric`;
   const response = await fetch(url);
 
   if (!response.ok) {
     if (response.status === 404) {
-      throw new Error(`Could not find "${city}". Check the spelling and try again.`);
+      throw new Error(`Could not find "${place.query}". Check the spelling or pick a city from the suggestions.`);
     }
     if (response.status === 401) {
       throw new Error("The API key is not active yet. Wait a little and try again.");
@@ -158,8 +175,11 @@ async function callApi(endpoint, city) {
 }
 
 // ---------- Show current weather ----------
-function showCurrentWeather(data) {
-  cityName.textContent = `${data.name}, ${data.sys.country}`;
+function showCurrentWeather(data, place) {
+  const name = place.name || data.name;
+  const country = place.country_code || data.sys.country;
+
+  cityName.textContent = [name, country].filter(Boolean).join(", ");
   temperature.textContent = `${Math.round(data.main.temp)}°C`;
   description.textContent = data.weather[0].description;
   feels.textContent = `Feels like ${Math.round(data.main.feels_like)}°C`;
@@ -249,21 +269,54 @@ function showForecast(forecast) {
 // ---------- Events ----------
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const city = cityInput.value.trim();
-  if (!city) return;
+  const typed = cityInput.value.trim();
+  if (!typed) return;
 
   hideSuggestions();
   clearError();
 
   try {
+    let place;
+
+    if (selectedPlace && selectedPlace.query === typed) {
+      // user picked a suggestion: we already have exact coordinates
+      place = selectedPlace;
+    } else {
+      // user typed and pressed Search: look the place up first
+      const matches = await fetchSuggestions(typed);
+      if (matches.length > 0) {
+        const m = matches[0];
+        place = {
+          query: [m.name, m.country_code].filter(Boolean).join(", "),
+          name: m.name,
+          country_code: m.country_code,
+          lat: m.latitude,
+          lon: m.longitude,
+        };
+      } else {
+        // not found there: let OpenWeatherMap try the plain name
+        place = { query: typed };
+      }
+    }
+
     // both calls run together, so the page loads faster
     const [current, forecast] = await Promise.all([
-      callApi("weather", city),
-      callApi("forecast", city),
+      callApi("weather", place),
+      callApi("forecast", place),
     ]);
-    showCurrentWeather(current);
+    showCurrentWeather(current, place);
     showForecast(forecast);
-    saveRecent(current);
+
+    // remember this search (with coordinates, so clicking it works later)
+    saveRecent({
+      query: place.lat !== undefined
+        ? place.query
+        : `${current.name}, ${current.sys.country}`,
+      name: place.name || current.name,
+      country_code: place.country_code || current.sys.country,
+      lat: place.lat !== undefined ? place.lat : current.coord.lat,
+      lon: place.lon !== undefined ? place.lon : current.coord.lon,
+    });
   } catch (error) {
     currentSection.hidden = true;
     forecastSection.hidden = true;
