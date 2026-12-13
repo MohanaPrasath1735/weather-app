@@ -375,3 +375,50 @@ button {
     transition: none;
   }
 }
+/* ---------- Clearer text on mobile ---------- */
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 820px) {
+  body {
+    font-size: 1.15rem;
+  }
+
+  .tagline {
+    max-width: 30ch;
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  #city-input {
+    font-size: 1.7rem;
+  }
+
+  #city-input::placeholder {
+    color: var(--ink);
+    opacity: 0.6;
+  }
+
+  .panel h2 {
+    font-size: 1.25rem;
+  }
+
+  #recent-list button {
+    padding: 8px 18px;
+    font-size: 1.05rem;
+  }
+
+  .day-desc {
+    font-size: 0.95rem;
+    color: var(--ink);
+    opacity: 0.8;
+  }
+
+  .scale {
+    font-size: 1rem;
+    color: var(--ink);
+  }
+}
